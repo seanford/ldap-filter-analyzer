@@ -9,7 +9,7 @@ function testErrorDetection(testName: string, input: string, errorPosition: numb
     try {
         Parser.parseString(reader);
     } catch (e) {
-        error = e;
+        error = e as ParsingError;
     }
 
     test(testName + ": " + input, () => {
