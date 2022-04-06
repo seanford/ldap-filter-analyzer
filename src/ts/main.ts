@@ -30,7 +30,7 @@ window.addEventListener("load", function analyzeAll(): void {
 
     const inputUrlParameter = new UrlParameter("input");
 
-    let lastText = inputElement.text;
+    let lastAnalyzedText: string | null = null;
     function updateResult(storeInputInUrl: boolean): void {
         const textToAnalyze: string = inputElement.text;
 
@@ -38,11 +38,10 @@ window.addEventListener("load", function analyzeAll(): void {
             inputUrlParameter.storeInUrl(textToAnalyze);
         }
 
-        if (textToAnalyze === lastText) {
-            lastText = textToAnalyze;
+        if (textToAnalyze === lastAnalyzedText) {
             return;
         }
-        lastText = textToAnalyze;
+        lastAnalyzedText = textToAnalyze;
 
         const stringReader = new ForwardStringReader(textToAnalyze);
 
