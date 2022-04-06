@@ -31,7 +31,7 @@ window.addEventListener("load", function analyzeAll(): void {
     const inputUrlParameter = new UrlParameter("input");
 
     let lastAnalyzedText: string | null = null;
-    function updateResult(storeInputInUrl: boolean): void {
+    function analyzeInput(storeInputInUrl: boolean): void {
         const textToAnalyze: string = inputElement.text;
 
         if (storeInputInUrl) {
@@ -62,12 +62,12 @@ window.addEventListener("load", function analyzeAll(): void {
     }
 
     analyzeButton.addEventListener("click", () => {
-        updateResult(true);
+        analyzeInput(true);
     });
     inputElement.element.addEventListener("keydown", (event: KeyboardEvent) => {
         if (event.keyCode === 13) { // enter
             event.preventDefault();
-            updateResult(true);
+            analyzeInput(true);
         }
     });
 
@@ -99,5 +99,5 @@ window.addEventListener("load", function analyzeAll(): void {
 
     const defaultInput = "&(atleastonenode=*)(|(&(input=operator*)(numberofnodes>=1))(&(node=*comparison*)(lefthandvalue=*)(righthandvalue=*)))(allnodes=valid)";
     inputElement.text = inputUrlParameter.tryReadFromUrl() ?? defaultInput;
-    updateResult(false);
+    analyzeInput(false);
 });
