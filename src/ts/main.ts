@@ -5,6 +5,7 @@ import INode from "./nodes/inode";
 
 import InputElement from "./input-element";
 import ParsingError from "./parsing/parsing-error";
+import { UrlParameter } from "./url-parameter";
 
 // IE11 polyfills
 Element.prototype.matches = Element.prototype.matches || (Element.prototype as any).msMatchesSelector;
@@ -27,9 +28,15 @@ window.addEventListener("load", function analyzeAll(): void {
     const analyzeButton = document.getElementById("trigger-analyze");
     const resultElement = document.getElementById("result");
 
+    const inputUrlParameter = new UrlParameter("input");
+
     let lastText = inputElement.text;
-    function updateResult(): void {
+    function updateResult(storeInputInUrl: boolean): void {
         const textToAnalyze: string = inputElement.text;
+
+        if (storeInputInUrl) {
+            inputUrlParameter.storeInUrl(textToAnalyze);
+        }
 
         if (textToAnalyze === lastText) {
             lastText = textToAnalyze;
@@ -55,11 +62,13 @@ window.addEventListener("load", function analyzeAll(): void {
         }
     }
 
-    analyzeButton.addEventListener("click", updateResult);
+    analyzeButton.addEventListener("click", () => {
+        updateResult(true);
+    });
     inputElement.element.addEventListener("keydown", (event: KeyboardEvent) => {
         if (event.keyCode === 13) { // enter
             event.preventDefault();
-            updateResult();
+            updateResult(true);
         }
     });
 
@@ -89,6 +98,7 @@ window.addEventListener("load", function analyzeAll(): void {
 
     document.addEventListener("mousemove", highlightHoveredNode);
 
-    inputElement.text = "&(atleastonenode=*)(|(&(input=operator*)(numberofnodes>=1))(&(node=*comparison*)(lefthandvalue=*)(righthandvalue=*)))(allnodes=valid)";
-    updateResult();
+    const defaultInput = "&(atleastonenode=*)(|(&(input=operator*)(numberofnodes>=1))(&(node=*comparison*)(lefthandvalue=*)(righthandvalue=*)))(allnodes=valid)";
+    inputElement.text = inputUrlParameter.tryReadFromUrl() ?? defaultInput;
+    updateResult(false);
 });
