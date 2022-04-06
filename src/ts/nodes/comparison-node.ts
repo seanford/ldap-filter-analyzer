@@ -1,3 +1,4 @@
+import ForwardStringReader from "../parsing/foward-string-reader";
 import INode from "./inode";
 
 enum EComparison {
@@ -23,13 +24,14 @@ class ComparisonNode implements INode {
     public startIndex: number;
     public endIndex: number;
 
-    public comparison: EComparison;
+    public readonly comparison: EComparison;
 
-    public lefthand: string;
-    public righthand: string;
+    public readonly lefthand: string;
+    public readonly righthand: string;
 
     public constructor(lefthand: string, righthand: string, comparison: EComparison) {
-        this.lefthand = lefthand;
+        this.lefthand = ForwardStringReader.unescapeString(lefthand);
+        righthand = ForwardStringReader.unescapeString(righthand);
 
         if (comparison === EComparison.EQUALS) {
             if (righthand.length === 0) {

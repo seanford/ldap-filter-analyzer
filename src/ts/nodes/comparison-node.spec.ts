@@ -36,3 +36,18 @@ describe("Comparison node: conversion of EQUALS operator", function () {
         testConversion(EComparison.IS_EMPTY, "");
     });
 });
+
+function testEscaping(expectedLeft: string, expectedRight: string, expectedOperator: EComparison, node: ComparisonNode): void {
+    expect(node.lefthand).toBe(expectedLeft);
+    expect(node.righthand).toBe(expectedRight);
+    expect(node.comparison).toBe(expectedOperator);
+}
+
+describe("Comparison node: test escaping at display time", function () {
+    test("Test escaping", function () {
+        testEscaping("a=~()<>b", "c", EComparison.EQUALS, new ComparisonNode("a\\=\\~\\(\\)\\<\\>b", "c", EComparison.EQUALS));
+    });
+    test("Test that only selected characters are escaped", function () {
+        testEscaping("a", "CONTAINS(\\'123\\')", EComparison.EQUALS, new ComparisonNode("a", "CONTAINS\\(\\'123\\'\\)", EComparison.EQUALS));
+    });
+});

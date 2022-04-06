@@ -2,6 +2,14 @@
  * It still allows substrings to be extracted from the string.
  */
 class ForwardStringReader {
+    private static readonly ESCAPING_CHARACTER: string = "\\";
+    private static readonly ESCAPABLE_CHARACTERS: string = "()\\=<>~";
+    private static readonly UNESCAPE_REGEXP: RegExp = new RegExp(`\\\\([${ForwardStringReader.ESCAPABLE_CHARACTERS}])`, "gm");
+
+    public static unescapeString(input: string): string {
+        return input.replace(ForwardStringReader.UNESCAPE_REGEXP, "$1");
+    }
+
     private readonly stringToRead: string;
     private cursor: number;
 
@@ -12,7 +20,15 @@ class ForwardStringReader {
 
     /** Retrieves the character at the cursor's current position, or null if it reached end of string. */
     public get current(): string | null {
-        return this.endOfString ? null : this.stringToRead[this.cursor];
+        if (this.endOfString) {
+            return null;
+        }
+
+        if (this.isCursorOnEscapingCharacter()) {
+            const escaped = this.stringToRead[this.cursor + 1];
+            return ForwardStringReader.ESCAPING_CHARACTER + escaped;
+        }
+        return this.stringToRead[this.cursor];
     }
 
     /** Retrieves the 0-based current position of the cursor. */
@@ -25,7 +41,7 @@ class ForwardStringReader {
      */
     public next(): string | null {
         if (!this.endOfString) {
-            this.cursor++;
+            this.cursor += this.current.length;
         }
         return this.current;
     }
@@ -53,6 +69,12 @@ class ForwardStringReader {
         }
 
         return numberOfWhitespaces;
+    }
+
+    private isCursorOnEscapingCharacter(): boolean {
+        return (this.cursor + 1 < this.stringToRead.length) &&
+            (this.stringToRead[this.cursor] === "\\") &&
+            (ForwardStringReader.ESCAPABLE_CHARACTERS.includes(this.stringToRead[this.cursor + 1]));
     }
 }
 

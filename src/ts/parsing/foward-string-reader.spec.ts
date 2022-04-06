@@ -67,3 +67,37 @@ describe('Whitespace management', function () {
         expect(reader.currentIndex).toBe(5);
     });
 });
+
+describe('Escaping management', function () {
+    test("Simple escaping", () => {
+        const input = "0\\(\\)abc";
+        const reader = new ForwardStringReader(input);
+    
+        expect(reader.current).toBe("0");
+        expect(reader.currentIndex).toBe(0);
+    
+        expect(reader.next()).toBe("\\(");
+        expect(reader.currentIndex).toBe(1);
+        expect(reader.next()).toBe("\\)");
+        expect(reader.currentIndex).toBe(3);
+        expect(reader.next()).toBe("a");
+        expect(reader.currentIndex).toBe(5);
+        expect(reader.next()).toBe("b");
+        expect(reader.currentIndex).toBe(6);
+        expect(reader.next()).toBe("c");
+        expect(reader.currentIndex).toBe(7);
+    });
+
+    test("Antislash escaping", () => {
+        const input = "0\\\\";
+        const reader = new ForwardStringReader(input);
+    
+        expect(reader.current).toBe("0");
+        expect(reader.currentIndex).toBe(0);
+    
+        expect(reader.next()).toBe("\\\\");
+        expect(reader.currentIndex).toBe(1);
+        expect(reader.next()).toBe(null);
+        expect(reader.currentIndex).toBe(input.length);
+    });
+});

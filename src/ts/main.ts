@@ -22,6 +22,12 @@ if (typeof Element.prototype.closest === "undefined") {
     };
 }
 
+if (typeof String.prototype.includes === "undefined") {
+    String.prototype.includes = function (searchString: string, position?: number): boolean {
+        return this.indexOf(searchString, position) >= 0;
+    };
+}
+
 window.addEventListener("load", function analyzeAll(): void {
     const errorMessageElement = document.getElementById("error-messages");
     const inputElement = new InputElement("input");
