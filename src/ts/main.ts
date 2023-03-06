@@ -4,7 +4,7 @@ import Parser from "./parsing/parser";
 import INode from "./nodes/inode";
 
 import InputElement from "./input-element";
-import ParsingError from "./parsing/parsing-error";
+import ParsingError from "./parsing/messages/parsing-error";
 import { UrlParameter } from "./url-parameter";
 
 // IE11 polyfills

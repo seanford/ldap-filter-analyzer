@@ -1,4 +1,4 @@
-import ParsingError from "../parsing/parsing-error";
+import ParsingError from "../parsing/messages/parsing-error";
 import INode from "./inode";
 
 enum AggregationOperation {

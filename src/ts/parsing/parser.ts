@@ -1,5 +1,5 @@
 import ForwardStringReader from "./foward-string-reader";
-import ParsingError from "./parsing-error";
+import ParsingError from "./messages/parsing-error";
 
 import AggregationNode from "../nodes/aggregation-node";
 import { ComparisonNode, EComparison } from "../nodes/comparison-node";

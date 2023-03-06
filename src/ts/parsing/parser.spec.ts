@@ -1,6 +1,6 @@
 import ForwardStringReader from "./foward-string-reader";
 import Parser from "./parser";
-import ParsingError from "./parsing-error";
+import ParsingError from "./messages/parsing-error";
 
 function testErrorDetection(testName: string, input: string, errorPosition: number): void {
     const reader = new ForwardStringReader(input);
