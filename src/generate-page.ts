@@ -22,7 +22,7 @@ const data = {
     <div id="input" contenteditable="true" class="section" spellcheck="false"></div>
     <div id="action-section">
         <button id="trigger-analyze">Analyze</button>
-        <div id="error-messages">
+        <div id="messages">
             <noscript>You need to enable Javascript to run this experiment.</noscript>
         </div>
     </div>

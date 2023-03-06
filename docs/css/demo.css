@@ -60,14 +60,18 @@ button#trigger-analyze:hover, button#trigger-analyze:focus {
     outline: 0px;
 }
 
-#error-messages {
+#messages {
     width: 100%;
     font-weight: bold;
     color: red;
     margin: 16px auto 32px;
 }
 
-#error-messages:empty {
+#messages .error-message {
+    color: red;
+}
+
+#messages:empty {
     margin: 0;
 }
 

@@ -29,7 +29,7 @@ if (typeof String.prototype.includes === "undefined") {
 }
 
 window.addEventListener("load", function analyzeAll(): void {
-    const errorMessageElement = document.getElementById("error-messages");
+    const messagesContainerElement = document.getElementById("messages");
     const inputElement = new InputElement("input");
     const analyzeButton = document.getElementById("trigger-analyze");
     const resultElement = document.getElementById("result");
@@ -51,16 +51,18 @@ window.addEventListener("load", function analyzeAll(): void {
 
         const stringReader = new ForwardStringReader(textToAnalyze);
 
+        resultElement.innerHTML = "";
+        messagesContainerElement.innerHTML = "";
+
         let rootNode: INode;
         try {
             rootNode = Parser.parseString(stringReader);
-
-            errorMessageElement.textContent = "";
-            resultElement.innerHTML = "";
             resultElement.appendChild(rootNode.toHTML());
         } catch (e) {
-            resultElement.innerHTML = "";
+            const errorMessageElement = document.createElement("div");
+            errorMessageElement.className = "error-message";
             errorMessageElement.textContent = e.toString();
+            messagesContainerElement.appendChild(errorMessageElement);
 
             const parsingError = e as ParsingError;
             inputElement.applyClassToSubstring(parsingError.position, parsingError.position + 1, "error");
