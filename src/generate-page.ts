@@ -19,7 +19,7 @@ const data = {
     ],
     body:
 `<div id="contents">
-    <div id="input" contenteditable="true" class="section"></div>
+    <div id="input" contenteditable="true" class="section" spellcheck="false"></div>
     <div id="action-section">
         <button id="trigger-analyze">Analyze</button>
         <div id="error-messages">
