@@ -3,23 +3,42 @@ import ParsingError from "./messages/parsing-error";
 
 import AggregationNode from "../nodes/aggregation-node";
 import { ComparisonNode, EComparison } from "../nodes/comparison-node";
-import LdapNode from "../nodes/inode";
+import INode from "../nodes/inode";
+import ParsingMessage from "./messages/parsing-message";
+import ParsingWarning from "./messages/parsing-warning";
+
+type ParsingResult<T extends INode = INode> = {
+    node: T | null;
+    messages: ParsingMessage[];
+};
 
 class Parser {
-    public static parseString(input: ForwardStringReader): LdapNode {
-        const result: LdapNode = Parser.parseNode(input);
+    public static parseString(input: ForwardStringReader): ParsingResult {
+        try {
+            const parsingResult = Parser.parseNode(input);
 
-        if (!input.endOfString) {
-            throw new ParsingError(input.currentIndex, "Invalid character");
+            if (!input.endOfString) {
+                throw new ParsingError(input.currentIndex, "Invalid character");
+            }
+
+            return parsingResult;
+        } catch (error: unknown) {
+            if (error instanceof ParsingMessage) {
+                return {
+                    node: null,
+                    messages: [error],
+                };
+            }
+            return {
+                node: null,
+                messages: [new ParsingError(0, "" + error)],
+            };
         }
-
-        return result;
     }
 
     /** Leaves the cursor after the last ')' */
-    private static parseNode(input: ForwardStringReader): LdapNode {
+    private static parseNode(input: ForwardStringReader): ParsingResult {
         let nbClosingParenthesisExpected = 0;
-        let node: LdapNode = null;
 
         input.skipWhitespaces();
         while (input.current === "(") {
@@ -32,7 +51,7 @@ class Parser {
             throw new ParsingError(input.currentIndex, "Invalid empty node");
         }
 
-        node = Parser.parseNodeInner(input);
+        const parsingResult = Parser.parseNodeInner(input);
 
         if (!input.endOfString && input.current !== ")") {
             throw new ParsingError(input.currentIndex, "Invalid character");
@@ -49,10 +68,10 @@ class Parser {
             throw new ParsingError(input.currentIndex, "Missing closing parenthesis");
         }
 
-        return node;
+        return parsingResult;
     }
 
-    private static parseNodeInner(input: ForwardStringReader): LdapNode {
+    private static parseNodeInner(input: ForwardStringReader): ParsingResult {
         input.skipWhitespaces();
 
         if (AggregationNode.isAggregationCharacter(input.current)) {
@@ -62,25 +81,40 @@ class Parser {
         }
     }
 
-    private static parseNodeInnerAggregation(input: ForwardStringReader): AggregationNode {
+    private static parseNodeInnerAggregation(input: ForwardStringReader): ParsingResult<AggregationNode> {
         const partialNode = new AggregationNode(input.current);
+        const messages: ParsingMessage[] = [];
+
         partialNode.startIndex = input.currentIndex;
 
         input.next();
         input.skipWhitespaces();
         while (input.current === "(") {
-            partialNode.children.push(Parser.parseNode(input));
+            const subNodeParsingResult = Parser.parseNode(input);
+            messages.push(...subNodeParsingResult.messages);
+            partialNode.children.push(subNodeParsingResult.node);
             input.skipWhitespaces();
         }
 
         partialNode.endIndex = input.currentIndex;
 
-        partialNode.testValidity();
+        try {
+            partialNode.testValidity();
+        } catch (error: unknown) {
+            if (error instanceof ParsingWarning) {
+                messages.push(error);
+            } else {
+                throw error;
+            }
+        }
 
-        return partialNode;
+        return {
+            node: partialNode,
+            messages,
+        };
     }
 
-    private static parseNodeInnerComparison(input: ForwardStringReader): ComparisonNode {
+    private static parseNodeInnerComparison(input: ForwardStringReader): ParsingResult<ComparisonNode> {
         const startIndex = input.currentIndex;
 
         let comparison: EComparison = null;
@@ -152,7 +186,7 @@ class Parser {
             throw new ParsingError(input.currentIndex, "Missing right term of comparison");
         }
 
-        return node;
+        return { node, messages: [] };
     }
 }
 

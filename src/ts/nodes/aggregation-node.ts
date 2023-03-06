@@ -1,4 +1,5 @@
 import ParsingError from "../parsing/messages/parsing-error";
+import ParsingWarning from "../parsing/messages/parsing-warning";
 import INode from "./inode";
 
 enum AggregationOperation {
@@ -36,8 +37,10 @@ class AggregationNode implements INode {
         switch (this.operation) {
             case AggregationOperation.AND:
             case AggregationOperation.OR:
-                if (this.children.length < 2) {
-                    throw new ParsingError(this.endIndex, "Missing opening parenthesis. AND and OR nodes must have at least 2 subnodes.");
+                if (this.children.length < 1) {
+                    throw new ParsingError(this.endIndex, "Missing opening parenthesis. AND and OR nodes must have at least 1 subnode.");
+                } else if (this.children.length < 2) {
+                    throw new ParsingWarning(this.endIndex, "Missing opening parenthesis. AND and OR nodes should have at least 2 subnodes.");
                 }
                 break;
             case AggregationOperation.NOT:

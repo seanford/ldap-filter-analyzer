@@ -21,6 +21,9 @@
 .error {
     background: #FF9999;
 }
+.warning {
+    background: darkorange;
+}
 
 #contents {
     display: flex;
@@ -69,6 +72,9 @@ button#trigger-analyze:hover, button#trigger-analyze:focus {
 
 #messages .error-message {
     color: red;
+}
+#messages .warning-message {
+    color: darkorange;
 }
 
 #messages:empty {

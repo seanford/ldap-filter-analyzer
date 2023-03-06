@@ -5,15 +5,13 @@ import ParsingError from "./messages/parsing-error";
 function testErrorDetection(testName: string, input: string, errorPosition: number): void {
     const reader = new ForwardStringReader(input);
 
-    let error: ParsingError = null;
-    try {
-        Parser.parseString(reader);
-    } catch (e) {
-        error = e as ParsingError;
-    }
+    const parsingResult = Parser.parseString(reader);
 
     test(testName + ": " + input, () => {
-        expect(error).toBeTruthy();
+        expect(parsingResult.messages.length).toBe(1);
+        const message = parsingResult.messages[0];
+        expect(message instanceof ParsingError).toBe(true);
+        const error = message as ParsingError;
         expect(error.position).toBe(errorPosition);
     });
 }
@@ -39,10 +37,8 @@ describe("Errors detection", function () {
     testErrorDetection("Missing closing parenthesis 3", "((((haha=hoho)))", 16);
 
     testErrorDetection("Incomplete AND node 1", "&", 1);
-    testErrorDetection("Incomplete AND node 2", "&(key=value)", 12);
-
+    
     testErrorDetection("Incomplete OR node 1", "|", 1);
-    testErrorDetection("Incomplete OR node 2", "|(key=value)", 12);
 
     testErrorDetection("Incomplete NOT node 1", "!", 1);
     testErrorDetection("Incomplete NOT node 2", "!(key=value)(key=value)", 11);
@@ -51,15 +47,15 @@ describe("Errors detection", function () {
 function testValidInput(testName: string, input: string, expectedOutput: string): void {
     const reader = new ForwardStringReader(input);
 
-    let node = null;
+    let parsingResult = null;
     try {
-        node = Parser.parseString(reader);
+        parsingResult = Parser.parseString(reader);
     } catch (e) {
         expect(true).toBe(false);
     }
 
     test(testName + ": " + input, () => {
-        expect(node.toString()).toBe(expectedOutput);
+        expect(parsingResult.node.toString()).toBe(expectedOutput);
     });
 }
 
@@ -85,6 +81,9 @@ describe("Valid parsing", function () {
     testValidInput("Aggregation 4", "|(key1=value1)  (key2=****value2)", "(|(key1=value1)(key2=*value2))");
     testValidInput("Aggregation 5", " ( !   (key1=value1))", "(!(key1=value1))");
     testValidInput("Aggregation 6", " |(key1=value1) (key2<value2)", "(|(key1=value1)(key2<value2))");
+
+    testValidInput("Incomplete AND node 2", "&(key=value)", "(&(key=value))");
+    testValidInput("Incomplete OR node 2", "|(key=value)", "(|(key=value))");
 
     testValidInput("Complex 1", " &(key1=**)\n ((|(key=value)(key2<=5)(key3>4)(!((hihi=haha)))))", "(&(key1=*)(|(key=value)(key2<=5)(key3>4)(!(hihi=haha))))");
 });

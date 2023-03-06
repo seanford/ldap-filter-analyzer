@@ -6,6 +6,7 @@ import INode from "./nodes/inode";
 import InputElement from "./input-element";
 import ParsingError from "./parsing/messages/parsing-error";
 import { UrlParameter } from "./url-parameter";
+import ParsingWarning from "./parsing/messages/parsing-warning";
 
 // IE11 polyfills
 Element.prototype.matches = Element.prototype.matches || (Element.prototype as any).msMatchesSelector;
@@ -55,18 +56,31 @@ window.addEventListener("load", function analyzeAll(): void {
         messagesContainerElement.innerHTML = "";
         inputElement.clearHighlight();
 
-        let rootNode: INode;
         try {
-            rootNode = Parser.parseString(stringReader);
-            resultElement.appendChild(rootNode.toHTML());
-        } catch (e) {
-            const errorMessageElement = document.createElement("div");
-            errorMessageElement.className = "error-message";
-            errorMessageElement.textContent = e.toString();
-            messagesContainerElement.appendChild(errorMessageElement);
+            const parsingResult = Parser.parseString(stringReader);
+            if (parsingResult.node) {
+                resultElement.appendChild(parsingResult.node.toHTML());
+            }
 
-            const parsingError = e as ParsingError;
-            inputElement.applyClassToSubstring(parsingError.position, parsingError.position + 1, "error");
+            for (const message of parsingResult.messages) {
+                const errorMessageElement = document.createElement("div");
+                errorMessageElement.textContent = message.toString();
+                messagesContainerElement.appendChild(errorMessageElement);
+                if (message instanceof ParsingError) {
+                    errorMessageElement.className = "error-message";
+                    inputElement.applyClassToSubstring(message.position, message.position + 1, "error");
+                } else if (message instanceof ParsingWarning) {
+                    errorMessageElement.className = "warning-message";
+                    inputElement.applyClassToSubstring(message.position, message.position + 1, "warning");
+                } else {
+                    inputElement.applyClassToSubstring(message.position, message.position + 1, "unknown");
+                }
+            }
+        } catch (error: unknown) {
+            const errorMessageElement = document.createElement("div");
+            errorMessageElement.textContent = "" + error;
+            errorMessageElement.className = "error-message";
+            messagesContainerElement.appendChild(errorMessageElement);
         }
     }
 
