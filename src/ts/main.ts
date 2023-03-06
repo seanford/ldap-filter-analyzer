@@ -53,6 +53,7 @@ window.addEventListener("load", function analyzeAll(): void {
 
         resultElement.innerHTML = "";
         messagesContainerElement.innerHTML = "";
+        inputElement.clearHighlight();
 
         let rootNode: INode;
         try {
