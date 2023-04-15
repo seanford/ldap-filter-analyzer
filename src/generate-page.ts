@@ -10,6 +10,10 @@ const data = {
         "<p>The LDAP syntax is described <a href=\"http://www.ldapexplorer.com/en/manual/109010000-ldap-filter-syntax.htm\">here</a>.</p>"
     ],
     githubProjectName: "ldap-filter-analyzer",
+    readme: {
+        filepath: path.join(__dirname, "..", "README.md"),
+        branchName: "master"
+    },
     additionalLinks: [],
     scriptFiles: [
         "script/main.min.js"
